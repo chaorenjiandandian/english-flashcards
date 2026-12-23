@@ -88,19 +88,11 @@ body{
 .swipehint{position:absolute;bottom:calc(22px + var(--safe-b));left:50%;transform:translateX(-50%);
   color:var(--ink);opacity:.4;font-weight:800;font-size:15px;z-index:4;pointer-events:none;transition:opacity .5s;}
 
-/* ---------- unlock ---------- */
-#unlock{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#f582ae,#86b4fc);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:18px;text-align:center;padding:30px;}
-#unlock .big{font-size:110px;animation:bounce 1.4s infinite;}
-#unlock .txt{font-size:clamp(28px,5vw,44px);font-weight:900;}
-#unlock .sub{font-size:18px;opacity:.92;font-weight:600;}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+/* ---------- unlock (invisible audio priming) ---------- */
 .hidden{display:none!important;}
 </style>
 </head>
 <body>
-
-<div id="unlock"><div class="big">🔊</div><div class="txt">点一下开始</div><div class="sub">Tap to start · 打开声音</div></div>
 
 <!-- BROWSE (直接进类别) -->
 <section id="browse" class="screen active">
@@ -150,10 +142,15 @@ function showBadge(word){
   b.classList.add('show'); clearTimeout(showBadge._t);
   showBadge._t=setTimeout(()=>b.classList.remove('show'),1400);
 }
-document.getElementById('unlock').addEventListener('click',function(){
-  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){}
-  this.classList.add('hidden');
-});
+function primeAudio(){
+  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  window.removeEventListener('pointerdown',primeAudio);
+  window.removeEventListener('touchstart',primeAudio);
+  window.removeEventListener('click',primeAudio);
+}
+window.addEventListener('pointerdown',primeAudio,{once:true});
+window.addEventListener('touchstart',primeAudio,{once:true});
+window.addEventListener('click',primeAudio,{once:true});
 
 /* ---------- tabs ---------- */
 function renderTabs(){
