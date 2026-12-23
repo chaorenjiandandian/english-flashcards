@@ -147,7 +147,7 @@ function showWordPop(word){
     let dw,dh,ox,oy;
     if(nw&&nh){ const s=Math.min(sw/nw,sh/nh); dw=nw*s; dh=nh*s; ox=(sw-dw)/2; oy=(sh-dh)/2; }
     else { dw=sw*0.9; dh=sh; ox=sw*0.05; oy=0; }
-    const top=oy+dh*0.56, h=dh*0.40, w=dw*0.92;
+    const top=oy+dh*0.575, bottom=oy+dh+3, h=bottom-top, w=dw*0.92;
     wordPop.style.left=(ox+dw*0.04)+'px';
     wordPop.style.width=w+'px';
     wordPop.style.top=top+'px';
