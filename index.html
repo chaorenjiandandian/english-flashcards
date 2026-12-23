@@ -127,14 +127,14 @@ function pickVoice(){
   for(const p of ['en-US','en-GB','en-AU','en']){ const v=VOICES.find(v=>v.lang&&v.lang.replace('_','-').startsWith(p)); if(v) return v; }
   return null;
 }
-function speak(word){
+function speak(word, pop){
   if(!('speechSynthesis' in window) || !word) return;
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(word);
     const v=pickVoice(); if(v) u.voice=v;
     u.lang=(v&&v.lang)||'en-US'; u.rate=0.78; u.pitch=1.15; u.volume=1;
-    speechSynthesis.speak(u); showWordPop(word);
+    speechSynthesis.speak(u); if(pop!==false) showWordPop(word);
   }catch(e){}
 }
 const wordPop=document.getElementById('wordPop');
@@ -254,7 +254,7 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
   if(!drag) return;
   const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
-  if(!drag.active){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)*1.1) drag.active=true; else return; }
+  if(!drag.active){ if(Math.abs(dx)>14 && Math.abs(dx)>Math.abs(dy)*1.4) drag.active=true; else return; }
   drag.dx=dx;
   const dir=dx<0?1:-1;
   if(dir!==drag.dir){
@@ -274,7 +274,7 @@ function endDrag(e){
     animT(curImg,(-dir*W)+'px'); animT(othImg,'0px');
     curIdx=target; updateCount();
     swapTo(othImg, curImg);
-    speak(DATA.categories[curCat].cards[curIdx].word);
+    speak(DATA.categories[curCat].cards[curIdx].word, false);
     preloadNeighbors();
   }else{
     animT(curImg,'0px',240);
