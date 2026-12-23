@@ -1,0 +1,32 @@
+{
+  "url": "https://api.github.com/repos/chaorenjiandandian/english-flashcards/pages/builds/1495502967",
+  "status": "built",
+  "error": {
+    "message": null
+  },
+  "pusher": {
+    "login": "chaorenjiandandian",
+    "id": 54519173,
+    "node_id": "MDQ6VXNlcjU0NTE5MTcz",
+    "avatar_url": "https://avatars.githubusercontent.com/u/54519173?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/chaorenjiandandian",
+    "html_url": "https://github.com/chaorenjiandandian",
+    "followers_url": "https://api.github.com/users/chaorenjiandandian/followers",
+    "following_url": "https://api.github.com/users/chaorenjiandandian/following{/other_user}",
+    "gists_url": "https://api.github.com/users/chaorenjiandandian/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/chaorenjiandandian/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/chaorenjiandandian/subscriptions",
+    "organizations_url": "https://api.github.com/users/chaorenjiandandian/orgs",
+    "repos_url": "https://api.github.com/users/chaorenjiandandian/repos",
+    "events_url": "https://api.github.com/users/chaorenjiandandian/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/chaorenjiandandian/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "commit": "4943cb3431825496e3eebc652ade18081bce165b",
+  "duration": 50664,
+  "created_at": "2026-12-23T08:14:33Z",
+  "updated_at": "2026-12-23T08:15:23Z"
+}
