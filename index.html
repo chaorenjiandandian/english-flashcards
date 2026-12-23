@@ -77,11 +77,13 @@ body{
 .vcat{pointer-events:none;background:rgba(255,255,255,.94);color:var(--ink);font-weight:800;
   font-size:15px;padding:8px 16px;border-radius:20px;box-shadow:var(--card-shadow);}
 .vspacer{width:56px;height:56px;}
-.speaking{position:absolute;bottom:calc(22px + var(--safe-b));left:50%;transform:translateX(-50%);
-  background:var(--accent);color:#fff;font-weight:900;font-size:22px;padding:11px 24px;border-radius:30px;
-  box-shadow:0 6px 18px rgba(245,130,174,.5);display:flex;align-items:center;gap:10px;z-index:6;
-  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;}
-.speaking.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+#wordPop{position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;
+  text-align:center;background:#fff;color:#e8324a;font-weight:900;line-height:1.05;
+  border-radius:22px;box-shadow:0 10px 30px rgba(32,48,79,.16),0 0 0 3px rgba(232,50,74,.10);
+  padding:6px 18px;opacity:0;transform:scale(.9);pointer-events:none;overflow:hidden;
+  transition:opacity .18s ease, transform .22s cubic-bezier(.34,1.56,.64,1);
+  white-space:normal;word-break:break-word;}
+#wordPop.show{opacity:1;transform:scale(1);}
 .swipehint{position:absolute;bottom:calc(22px + var(--safe-b));left:50%;transform:translateX(-50%);
   color:var(--ink);opacity:.4;font-weight:800;font-size:15px;z-index:4;pointer-events:none;transition:opacity .5s;}
 
@@ -107,9 +109,9 @@ body{
   <div class="stage" id="stage">
     <img id="imgA" class="cimg" alt="" decoding="async">
     <img id="imgB" class="cimg" alt="" decoding="async">
+    <div id="wordPop"></div>
   </div>
   <div class="swipehint" id="swipehint">👈 左右滑动换一张 👉</div>
-  <div class="speaking" id="speakbadge">🔊 <span id="speakword"></span></div>
 </section>
 
 <script>
@@ -132,15 +134,34 @@ function speak(word){
     const u=new SpeechSynthesisUtterance(word);
     const v=pickVoice(); if(v) u.voice=v;
     u.lang=(v&&v.lang)||'en-US'; u.rate=0.78; u.pitch=1.15; u.volume=1;
-    speechSynthesis.speak(u); showBadge(word);
+    speechSynthesis.speak(u); showWordPop(word);
   }catch(e){}
 }
-function showBadge(word){
-  const b=document.getElementById('speakbadge');
-  document.getElementById('speakword').textContent=word;
-  b.classList.add('show'); clearTimeout(showBadge._t);
-  showBadge._t=setTimeout(()=>b.classList.remove('show'),1400);
+const wordPop=document.getElementById('wordPop');
+function showWordPop(word){
+  if(!word) return;
+  wordPop.textContent=word;
+  const place=()=>{
+    const sw=stage.clientWidth, sh=stage.clientHeight;
+    const nw=curImg.naturalWidth, nh=curImg.naturalHeight;
+    let dw,dh,ox,oy;
+    if(nw&&nh){ const s=Math.min(sw/nw,sh/nh); dw=nw*s; dh=nh*s; ox=(sw-dw)/2; oy=(sh-dh)/2; }
+    else { dw=sw*0.9; dh=sh; ox=sw*0.05; oy=0; }
+    const top=oy+dh*0.56, h=dh*0.40, w=dw*0.92;
+    wordPop.style.left=(ox+dw*0.04)+'px';
+    wordPop.style.width=w+'px';
+    wordPop.style.top=top+'px';
+    wordPop.style.height=h+'px';
+    const fs=Math.min(h*0.6, dw*0.2, w/(0.62*Math.max(word.length,3)));
+    wordPop.style.fontSize=Math.max(26,Math.min(fs,96))+'px';
+    wordPop.classList.add('show');
+  };
+  if(curImg.complete && curImg.naturalWidth) place();
+  else curImg.addEventListener('load',place,{once:true});
+  clearTimeout(showWordPop._t);
+  showWordPop._t=setTimeout(()=>wordPop.classList.remove('show'),1700);
 }
+function hideWordPop(){ wordPop.classList.remove('show'); clearTimeout(showWordPop._t); }
 function primeAudio(){
   try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
   window.removeEventListener('pointerdown',primeAudio);
@@ -214,7 +235,7 @@ function openViewer(j){
   speak(DATA.categories[curCat].cards[curIdx].word);
   hideHintSoon();
 }
-function closeViewer(){ drag=null; setScreen('browse'); }
+function closeViewer(){ drag=null; hideWordPop(); setScreen('browse'); }
 function tapSpeak(){
   const el=curImg; el.style.setProperty('--tx', el.style.transform||'0px');
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
@@ -226,6 +247,7 @@ function tapSpeak(){
 let drag=null;
 stage.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse' && e.button!==0) return;
+  hideWordPop();
   drag={x0:e.clientX,y0:e.clientY,dx:0,active:false,dir:0,W:(stage.clientWidth||window.innerWidth||1),target:null};
   curImg.style.transition='none';
 });
